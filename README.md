@@ -88,12 +88,13 @@ The application uses the following configuration:
 - **Instance Class**: F1 (smallest App Engine instance)
 - **Database Location**: `/tmp/tasks.db` (for App Engine compatibility)
 - **Port**: 8080 (configurable via PORT environment variable)
+- **Secret key**: read from the `SECRET_KEY` environment variable. It is required on App Engine; locally, a random key is generated if it is unset. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"` and keep it out of version control.
 
 ## Notes
 
 - The database is stored in `/tmp/` directory to work with App Engine's read-only filesystem
 - In production, consider using Cloud SQL for persistent data storage
-- Change the `secret_key` in `app.py` before deploying to production
+- Set `SECRET_KEY` before deploying to production; the app refuses to start on App Engine without it
 
 ## License
 

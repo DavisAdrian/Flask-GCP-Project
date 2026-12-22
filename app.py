@@ -1,9 +1,29 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 import os
+import secrets
+import warnings
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key-here-change-in-production'
+
+
+def load_secret_key():
+    """Read the session signing key from the SECRET_KEY environment variable.
+
+    On App Engine (GAE_ENV is set) a missing key is a hard error, so production
+    never runs with a guessable key. Locally, fall back to a random per-process
+    key so development works without extra setup.
+    """
+    key = os.environ.get('SECRET_KEY')
+    if key:
+        return key
+    if os.environ.get('GAE_ENV'):
+        raise RuntimeError('SECRET_KEY environment variable must be set in production')
+    warnings.warn('SECRET_KEY not set; using a random key for local development')
+    return secrets.token_hex(32)
+
+
+app.secret_key = load_secret_key()
 
 # Database configuration
 # Use /tmp for App Engine Standard (read-only filesystem)
